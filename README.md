@@ -17,7 +17,7 @@
 Run rapid tunnel feasibility checks and quantity takeoffs (QTO) directly in our free web calculator, or upgrade to the fully unlocked enterprise Microsoft Excel `.xlsx` estimating template for repeatable tender bidding, supplier rate database management, and offline ERP integration—backed by a 30-day, no-questions-asked money-back guarantee.
 
 > 🌐 **Interactive Online BOQ & Excavation Calculator (Free)**
-> [Launch the Free Web-Based Tunnel Drill-and-Blast Cost & BOQ Calculator in Your Browser](https://hyvoid.github.io/tunnel-cost-estimator-boq-excel/) → *Best for instant feasibility testing and quick quantity takeoffs*
+> [Launch the Free Web-Based Tunnel Drill-and-Blast Cost & BOQ Calculator in Your Browser](https://hyvoid.github.io/tunnel-cost-estimating/) → *Best for instant feasibility testing and quick quantity takeoffs*
 > 
 > 📥 **Full Enterprise Estimating Workbook (`.xlsx` Download)**
 > [Download the Reusable Microsoft Excel Tunnel Cost Estimating & BOQ Template](https://www.theseusworkshop.com/l/aquodj?utm_source=github&utm_medium=GitHub%20README&utm_campaign=readme%20new%20launch&utm_content=tunnel-cost-estimator-boq) → *Best for multi-project tender bidding, custom rate libraries, and offline engineering audits*
@@ -57,7 +57,7 @@ Instead of disconnected calculation sheets, this underground estimating system m
 Follow this 4-step underground construction estimating workflow to generate a complete Material Bill of Quantities (BOQ) and unit-rate cost breakdown for your next tunnel or mining tender:
 
 ### Step 1: Configure Tunnel Geometry, Overbreak & Drill-and-Blast Assumptions
-**[Action: Open the Free Web-Based Tunnel Cost Estimator](https://hyvoid.github.io/tunnel-cost-estimator-boq-excel/)** and enter your baseline geometric parameters in `01_Project_Inputs` and `02_Engineering_Assumptions`. Define total tunnel length, excavation cross-section area (`m²`), perimeter (`m`), overbreak percentage, pull length per round, blastholes per round, hole depth, powder factor (`kg/m³`), and ground support spacing.
+**[Action: Open the Free Web-Based Tunnel Cost Estimator](https://hyvoid.github.io/tunnel-cost-estimating/)** and enter your baseline geometric parameters in `01_Project_Inputs` and `02_Engineering_Assumptions`. Define total tunnel length, excavation cross-section area (`m²`), perimeter (`m`), overbreak percentage, pull length per round, blastholes per round, hole depth, powder factor (`kg/m³`), and ground support spacing.
 
 ### Step 2: Populate Material Unit Prices, Equipment Rates & Underground Crew Costs
 Load your commercial pricing into the centralized `03_Price_Database` and `04_Resource_Rates` tables. Input current supplier quotes for explosives, detonators, drill steel, wet-mix shotcrete, rock bolts, and steel arches, alongside hourly ownership/rental rates for drilling jumbos, mucking loaders, ventilation fans, and underground labour crews.
@@ -361,7 +361,7 @@ Explore related commercial and operational Excel models in this series:
 
 Browse all engineering and financial templates at **[The Official Theseus Workshop Template Store](https://www.theseusworkshop.com/)**, or start estimating your tunnel project now:
 
-* 🌐 **[Launch the Free Web-Based Tunnel Drill-and-Blast BOQ Calculator Online](https://hyvoid.github.io/tunnel-cost-estimator-boq-excel/)**
+* 🌐 **[Launch the Free Web-Based Tunnel Drill-and-Blast BOQ Calculator Online](https://hyvoid.github.io/tunnel-cost-estimating/)**
 * 📥 **[Download the Complete Reusable Excel Tunnel Cost Estimating Template (`.xlsx`)](https://www.theseusworkshop.com/l/aquodj?utm_source=github&utm_medium=GitHub%20README&utm_campaign=readme%20new%20launch&utm_content=tunnel-cost-estimator-boq)**
 
 ---
