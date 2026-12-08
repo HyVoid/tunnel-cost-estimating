@@ -1,6 +1,6 @@
 # Drill-and-Blast Tunnel Cost Estimator & Material BOQ Engine (Excel)
 
-<img width="885" height="790" alt="Drill-and-Blast Tunnel Cost Estimator & Material BOQ Engine Preview" src="https://github.com/user-attachments/assets/cbde435c-2cd4-44b1-96cb-ede0f61cc920" />
+<img width="1920" height="890" alt="image" src="https://github.com/user-attachments/assets/5b11e269-7a93-4c35-97f9-9d6414577f9c" />
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Web%20Demo%20%7C%20Microsoft%20Excel-217346.svg)](#browser-demo-vs-excel-workbook-at-a-glance)
@@ -34,6 +34,9 @@ The browser demo lets you walk through a simplified, representative sequence of 
 | **Scenario Switcher & 2-Way Sensitivity Matrices** | — | Included (`08_Scenario_Analysis`: Base / Adverse Rock / High Efficiency + What-If Data Tables) |
 | **Executive Dashboard & Automated Health Checks** | — | Included (`09_Dashboard`: 1-page A4 print layout + formula & engineering sanity checks) |
 | **Access** | [Open Browser Demo](https://hyvoid.github.io/tunnel-cost-estimating/) | [Get the Excel Workbook](https://www.theseusworkshop.com/l/aquodj?utm_source=github&utm_medium=GitHub%20README&utm_campaign=readme%20new%20launch&utm_content=tunnel-cost-estimator-boq) |
+<img width="1920" height="890" alt="image" src="https://github.com/user-attachments/assets/a7160ae2-5cdb-4d34-8600-fe89f3994427" />
+<img width="1920" height="890" alt="image" src="https://github.com/user-attachments/assets/68e4fc96-85dc-433d-8ee5-902c41db6d67" />
+
 
 ---
 
