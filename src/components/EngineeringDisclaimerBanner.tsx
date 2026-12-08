@@ -1,63 +1,59 @@
 import React, { useState } from 'react';
-import { ShieldAlert, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 
 export const EngineeringDisclaimerBanner: React.FC = () => {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="mb-6 rounded-xl border border-[#E8E8E6] bg-white shadow-xs overflow-hidden transition-all duration-200 border-l-4 border-l-[#2251FF]">
-      {/* Top Banner Header Strip - Light-First Surface */}
-      <div className="bg-[#F5F5F2] px-4 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-[#E8E8E6]">
-        <div className="flex items-center space-x-2.5">
-          <div className="p-1 rounded bg-[#2251FF]/10 text-[#2251FF] shrink-0">
-            <ShieldAlert className="w-3.5 h-3.5" />
-          </div>
-          <div className="flex items-center space-x-2">
-            <span className="text-xs font-semibold tracking-wide uppercase font-mono text-[#051C2C]">
-              Professional Engineering Scope & Advisory Notice
-            </span>
-            <span className="text-[10px] bg-blue-50 text-[#2251FF] font-mono px-2 py-0.5 rounded font-semibold border border-blue-100">
-              Guidance
-            </span>
-          </div>
-        </div>
+    <div className="insight-block mb-6 no-print">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+        <p className="text-xs text-[var(--brand-75)] leading-relaxed">
+          <strong className="text-[var(--brand)] font-semibold">
+            Engineering Scope Boundary:{' '}
+          </strong>
+          This tool serves strictly as a standardized cost estimation and Bill of Quantities (BOQ) calculation engine. It does not replace the professional judgment of qualified{' '}
+          <strong className="text-[var(--brand)]">Tunnel Engineers</strong>,{' '}
+          <strong className="text-[var(--brand)]">Blasting Engineers</strong>, or{' '}
+          <strong className="text-[var(--brand)]">Geotechnical Engineers</strong> in determining blast patterns, explosive loading schemes, rock mass classification, or ground support classes.
+        </p>
 
         <button
-          onClick={() => setIsExpanded(!isExpanded)}
-          className="text-[11px] text-gray-600 hover:text-[#051C2C] flex items-center space-x-1 self-end sm:self-auto cursor-pointer font-medium"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="text-[11px] font-semibold text-[var(--accent)] hover:underline inline-flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap"
         >
-          <span>{isExpanded ? 'Collapse Scope Details' : 'Read Scope Details'}</span>
-          {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          <span>{expanded ? 'Hide details' : 'Scope details'}</span>
+          {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         </button>
       </div>
 
-      {/* Main Notice Content */}
-      <div className="p-4 sm:p-5 text-xs text-[#1A1A2E] space-y-3 bg-white">
-        <div className="flex items-start space-x-3">
-          <div className="w-1.5 h-1.5 rounded-full bg-[#2251FF] mt-1.5 shrink-0" />
-          <p className="text-xs text-[#1A1A2E] leading-relaxed font-normal">
-            <strong className="text-[#051C2C] font-semibold">Engine Purpose & Computational Boundary: </strong>
-            This tool is designed as a rigorous cost estimation and Bill of Quantities (BOQ) computational engine; however, it does <u>not</u> replace the professional engineering judgment, site-specific geotechnical investigations, and certified design authorizations of <strong>Tunnel Engineers</strong>, <strong>Blasting Engineers</strong>, or <strong>Geotechnical Specialists</strong> in establishing blast patterns, explosive loading regimes, perimeter presplit spacing, rock mass classifications (e.g., Q-system, RMR, GSI), or structural ground support classes.
-          </p>
-        </div>
-
-        {isExpanded && (
-          <div className="pt-3 border-t border-[#E8E8E6] grid grid-cols-1 md:grid-cols-3 gap-4 text-[11px] text-gray-600 animate-fadeUp">
-            <div className="p-3 bg-[#F5F5F2] rounded-lg border border-[#E8E8E6] space-y-1">
-              <span className="font-semibold text-[#051C2C] block">1. Blast Pattern & Explosives</span>
-              <p>Specific charge (q), hole burden/spacing, cut geometry, and charge distribution must be verified against actual rock strength and PPV vibration limits.</p>
+      {expanded && (
+        <div className="mt-3 pt-3 border-t border-[var(--border)] grid grid-cols-1 md:grid-cols-3 gap-4 text-[11px] text-[var(--brand-75)]">
+          <div>
+            <div className="font-semibold text-[var(--brand)] mb-0.5">
+              1. Blast Pattern &amp; Safety
             </div>
-            <div className="p-3 bg-[#F5F5F2] rounded-lg border border-[#E8E8E6] space-y-1">
-              <span className="font-semibold text-[#051C2C] block">2. Rock Mass & Ground Support</span>
-              <p>Shotcrete thickness, rock bolt spacing/embedment, and steel arch profiles must be sanctioned by ground support design standards under structural tunnel codes.</p>
-            </div>
-            <div className="p-3 bg-[#F5F5F2] rounded-lg border border-[#E8E8E6] space-y-1">
-              <span className="font-semibold text-[#051C2C] block">3. Commercial Procurement & Risk</span>
-              <p>Quantities and unit rates calculated herein reflect parametric modeling for tender analysis. Final procurement purchase orders require field survey verification.</p>
-            </div>
+            <p>
+              Powder factor, hole burden/spacing, delay timing, and PPV vibration limits must be engineered and approved for site rock mechanics.
+            </p>
           </div>
-        )}
-      </div>
+          <div>
+            <div className="font-semibold text-[var(--brand)] mb-0.5">
+              2. Ground Support Design
+            </div>
+            <p>
+              Shotcrete thickness, bolt spacing, wire mesh, and steel rib profiles must be certified under applicable geotechnical and structural tunnel codes.
+            </p>
+          </div>
+          <div>
+            <div className="font-semibold text-[var(--brand)] mb-0.5">
+              3. Commercial Verification
+            </div>
+            <p>
+              Unit rates, wastage allowances, and cycle times are parametric inputs; final bid commitments require verified supplier quotes and field trials.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

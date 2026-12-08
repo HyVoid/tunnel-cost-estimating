@@ -1,6 +1,6 @@
 {
   "name": "Theseus Workshop - Drill & Blast Tunnel Cost Estimation & BOQ Engine",
-  "description": "Theseus Workshop Drill & Blast Tunnel Cost Estimation & BOQ Engine. Comprehensive drill & blast quantity takeoff, material BOQ calculation, and dynamic cost estimation.",
+  "description": "Theseus Workshop Tunnel Drill-and-Blast Cost Estimation & BOQ Engine. Parametric multi-rock-class quantity takeoff, cycle & duration scheduling, automated material BOQ, equipment/labour costing, and scenario sensitivity analysis.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

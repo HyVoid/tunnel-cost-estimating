@@ -20,11 +20,13 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          # Disabled npm Cache Setup: Removed the cache to avoid "Dependencies lock file is not found" errors
+          node-version: 22
+
+      - name: Verify Node version
+        run: node --version
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: Build production bundle
         run: npm run build

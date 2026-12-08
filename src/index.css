@@ -1,274 +1,235 @@
 @import "tailwindcss";
 
 :root {
-  /* ── Core Palette ── */
-  --color-primary:    #051C2C;
-  --color-accent:     #2251FF;
-  --color-bg:         #F5F5F2;
-  --color-muted:      #888888;
-  --color-body-text:  #1A1A2E;
+  /* Core Palette (CSS Custom Properties - Zero hardcoded component colors) */
+  --bg: #F5F5F2;
+  --surface: #FFFFFF;
+  --brand: #051C2C;
+  --accent: #2251FF;
+  --muted: #888888;
+  --ok: #00C853;
+  --danger: #D32F2F;
+  --input-bg: #FFFDE7;
 
-  /* ── Semantic (anomaly / action-required states only) ───── */
-  --color-positive:   #00C853;   /* met/exceeded target threshold — rare */
-  --color-negative:   #D32F2F;   /* anomaly requiring action — rare     */
+  /* Derived Surface & Alpha Tokens */
+  --surface-subtle: color-mix(in srgb, var(--brand) 2.5%, var(--surface));
+  --border: color-mix(in srgb, var(--brand) 10%, transparent);
+  --border-strong: color-mix(in srgb, var(--brand) 18%, transparent);
+  --brand-04: color-mix(in srgb, var(--brand) 4%, transparent);
+  --brand-08: color-mix(in srgb, var(--brand) 8%, transparent);
+  --brand-10: color-mix(in srgb, var(--brand) 10%, transparent);
+  --brand-60: color-mix(in srgb, var(--brand) 60%, transparent);
+  --brand-75: color-mix(in srgb, var(--brand) 75%, transparent);
+  --accent-06: color-mix(in srgb, var(--accent) 6%, transparent);
+  --accent-10: color-mix(in srgb, var(--accent) 10%, transparent);
+  --accent-18: color-mix(in srgb, var(--accent) 18%, transparent);
+  --ok-10: color-mix(in srgb, var(--ok) 10%, transparent);
+  --ok-20: color-mix(in srgb, var(--ok) 20%, transparent);
+  --danger-06: color-mix(in srgb, var(--danger) 6%, transparent);
+  --danger-12: color-mix(in srgb, var(--danger) 12%, transparent);
+  --danger-25: color-mix(in srgb, var(--danger) 25%, transparent);
+  --input-border: color-mix(in srgb, var(--brand) 16%, var(--input-bg));
+  --warn-bg: color-mix(in srgb, var(--input-bg) 95%, var(--brand) 5%);
+  --warn-border: color-mix(in srgb, var(--brand) 28%, var(--input-bg));
+  --backdrop: color-mix(in srgb, var(--brand) 36%, transparent);
 
-  /* ── Surface ──────────────────────────────────────────── */
-  --color-surface:    #FFFFFF;
-  --color-input-bg:   #FFFDE7;
-  --color-border:     #E8E8E6;
+  /* Typography */
+  --font-heading: 'EB Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-  /* ── Light Navigation Surface ────────────────────────── */
-  --nav-bg:           #FFFFFF;
-  --nav-border:       #E8E8E6;
-  --nav-text:         #051C2C;
-  --nav-text-inactive: rgba(5, 28, 44, 0.45);
+  /* Radius & Elevation */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
 
-  /* ── Light Table Header ───────────────────────────────── */
-  --table-header-bg:  rgba(5, 28, 44, 0.04);
-  --table-header-sep: rgba(5, 28, 44, 0.12);
+  --shadow-card:
+    0 1px 2px color-mix(in srgb, var(--brand) 4%, transparent),
+    0 6px 20px color-mix(in srgb, var(--brand) 6%, transparent);
+  --shadow-card-hover:
+    0 4px 10px color-mix(in srgb, var(--brand) 6%, transparent),
+    0 12px 28px color-mix(in srgb, var(--brand) 10%, transparent);
+  --shadow-modal:
+    0 12px 40px color-mix(in srgb, var(--brand) 18%, transparent);
 
-  /* ── Insight & Anomaly Surfaces ──────────────────────── */
-  --insight-bg:       rgba(34, 81, 255, 0.04);
-  --anomaly-bg:       rgba(211, 47, 47, 0.04);
-
-  /* ── Typography ───────────────────────────────────────── */
-  --font-heading:     'EB Garamond', 'Garamond', Georgia, serif;
-  --font-body:        'Noto Sans SC', 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-
-  /* ── Type Scale ───────────────────────────────────────── */
-  --text-page-title:  28px;
-  --text-section:     18px;
-  --text-kpi-value:   36px;
-  --text-table-head:  13px;
-  --text-body:        13px;
-  --text-label:       11px;
-
-  /* ── Type Tracking (Apple negative tracking on display) ── */
-  --tracking-display: -0.03em;
-  --tracking-heading: -0.02em;
-  --tracking-label:    0.05em;
-
-  /* ── Spacing — 8pt grid ───────────────────────────────── */
-  --space-xs:   4px;
-  --space-sm:   8px;
-  --space-md:  16px;
-  --space-lg:  24px;
-  --space-xl:  40px;
-  --space-2xl: 64px;
-
-  /* ── Radius System (Apple tiered) ─────────────────────── */
-  --radius-sm:   6px;
-  --radius-md:  10px;
-  --radius-lg:  14px;
-  --radius-pill: 100px;
-
-  /* ── Shadow System (Apple layered) ────────────────────── */
-  --shadow-sm:
-    0 1px 2px rgba(5, 28, 44, 0.04),
-    0 2px 8px rgba(5, 28, 44, 0.06);
-  --shadow-md:
-    0 2px 4px rgba(5, 28, 44, 0.04),
-    0 8px 24px rgba(5, 28, 44, 0.08),
-    0 1px 0px rgba(255,255,255,0.6) inset;
-  --shadow-lg:
-    0 4px 8px  rgba(5, 28, 44, 0.06),
-    0 16px 48px rgba(5, 28, 44, 0.14),
-    0 1px 0px rgba(255,255,255,0.5) inset;
-  --shadow-nav:
-    0 1px 3px rgba(5, 28, 44, 0.06),
-    0 1px 0px rgba(5, 28, 44, 0.08);
-
-  /* ── Motion System (Apple easing) ─────────────────────── */
-  --ease-standard:  cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --ease-spring:    cubic-bezier(0.34, 1.56, 0.64, 1.0);
-  --ease-decel:     cubic-bezier(0.0,  0.0,  0.2, 1.0);
-  --ease-accel:     cubic-bezier(0.4,  0.0,  1.0, 1.0);
-  --dur-fast:    150ms;
-  --dur-normal:  250ms;
-  --dur-slow:    400ms;
-
-  /* Compatibility aliases */
-  --bg: var(--color-bg);
-  --surface: var(--color-surface);
-  --brand: var(--color-primary);
-  --accent: var(--color-accent);
-  --muted: var(--color-muted);
-  --input: var(--color-input-bg);
-  --success: var(--color-positive);
-  --error: var(--color-negative);
-  --font-sans: var(--font-body);
-  --font-serif: var(--font-heading);
-  --bg-page: var(--color-bg);
-  --card-bg: var(--color-surface);
-  --brand-primary: var(--color-primary);
-  --accent-blue: var(--color-accent);
-  --neutral-gray: var(--color-muted);
-  --semantic-green: var(--color-positive);
-  --semantic-red: var(--color-negative);
-  --input-bg: var(--color-input-bg);
-  --border-subtle: var(--color-border);
+  /* Motion */
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-view: 220ms;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html,
 body {
-  background-color: var(--color-bg);
-  color: var(--color-body-text);
+  background-color: var(--bg);
+  color: var(--brand);
   font-family: var(--font-body);
-  font-size: var(--text-body);
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.55;
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 
-/* Typography styles - Institutional Minimalism × Apple HIG */
-.serif,
-.font-display,
-.page-title {
-  font-family: var(--font-heading);
-  letter-spacing: var(--tracking-display);
-}
-
-.section-title {
-  font-family: var(--font-heading);
-  letter-spacing: var(--tracking-heading);
-}
-
-.kpi-number,
+/* Editorial Display Typography */
+.font-editorial,
+.page-title,
+.section-title,
 .kpi-value {
   font-family: var(--font-heading);
-  letter-spacing: var(--tracking-display);
-  font-feature-settings: "tnum", "onum";
+  letter-spacing: -0.025em;
 }
 
-.kpi-label,
-.field-label {
-  letter-spacing: var(--tracking-label);
+.kpi-value {
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Light Surface Card System */
-.card,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Card System (box-shadow elevation, no border, 12px radius, hover lift) */
 .saas-card {
-  background: var(--color-surface);
+  background: var(--surface);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
-  padding: 24px;
-  transition: transform var(--dur-normal) var(--ease-spring), box-shadow var(--dur-normal) var(--ease-standard);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
 
-.card:hover,
 .saas-card:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-card-hover);
 }
 
-/* Status Pill badge */
-.pill {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: var(--radius-pill);
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
+.saas-card-static {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
 }
 
-/* Table header formatting - Light-first surface */
+/* Table Header Formatting */
 .table-header-cell {
   text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
+  letter-spacing: 0.06em;
   font-weight: 600;
   font-size: 11px;
-  color: var(--color-primary);
-  background-color: var(--table-header-bg);
-  border-bottom: 2px solid var(--table-header-sep);
+  color: var(--brand);
+  background-color: var(--brand-04);
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
 }
 
-/* Editable inputs */
-.editable,
+/* Editable Inputs */
 .editable-input {
-  background-color: var(--color-input-bg);
-  border: 1px solid #E8E6C8;
+  background-color: var(--input-bg);
+  border: 1px solid var(--input-border);
   border-radius: var(--radius-sm);
-  padding: 4px 8px;
-  color: var(--color-primary);
+  padding: 5px 8px;
+  color: var(--brand);
   font-family: var(--font-body);
+  font-size: 13px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
 }
 
-.editable:focus,
 .editable-input:focus {
   outline: none;
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 2px rgba(34, 81, 255, 0.18);
-  background-color: #FFFFFF;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-18);
+  background-color: var(--surface);
 }
 
-/* Insight and recommendation block - Accent left border */
-.insight-block {
-  border-left: 3px solid var(--color-accent);
-  background: var(--insight-bg);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  padding: 16px;
-  margin-top: 20px;
-}
-
-/* Anomaly alert block - Negative red left border */
-.anomaly-block {
-  border-left: 3px solid var(--color-negative);
-  background: var(--anomaly-bg);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  padding: 16px;
-}
-
-/* Code Snippet block */
-.code-snippet {
-  background: #1a1a1a;
-  color: #d4d4d4;
-  padding: 12px;
-  border-radius: var(--radius-sm);
-  font-family: monospace;
+/* Status Pill Badge (strictly for status badges per spec) */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
   font-size: 11px;
-  overflow-x: hidden;
-  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
 }
 
-/* Interactive elements press scale */
-.btn:active,
-button:active {
-  transform: scale(0.97);
-  transition: transform var(--dur-fast) var(--ease-accel);
+.status-pill-ok {
+  background-color: var(--ok-10);
+  color: var(--brand);
+  border: 1px solid var(--ok-20);
 }
 
-/* Data bar inline tracks - Solid accent fill */
-.data-bar-rail,
+.status-pill-danger {
+  background-color: var(--danger-12);
+  color: var(--danger);
+  border: 1px solid var(--danger-25);
+}
+
+.status-pill-neutral {
+  background-color: var(--brand-08);
+  color: var(--brand);
+}
+
+.status-pill-accent {
+  background-color: var(--accent-10);
+  color: var(--accent);
+}
+
+/* Insight / Notice Block (left 3px accent border + 4% brand surface) */
+.insight-block {
+  border-left: 3px solid var(--accent);
+  background: var(--brand-04);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 14px 18px;
+}
+
+.anomaly-block {
+  border-left: 3px solid var(--danger);
+  background: var(--danger-06);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 14px 18px;
+}
+
+/* Inline Data Bar */
 .data-bar-track {
   width: 100%;
   height: 6px;
-  background: rgba(5, 28, 44, 0.08);
+  background: var(--brand-10);
   border-radius: 3px;
-  position: relative;
   overflow: hidden;
 }
 
 .data-bar-fill {
   height: 100%;
-  background: var(--color-accent);
+  background: var(--accent);
   border-radius: 3px;
-  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width 260ms var(--ease-standard);
 }
 
-/* Page fade-up animation (Apple decel) */
+/* Interactive Matrix Cell */
+.matrix-cell {
+  transition: transform var(--dur-fast) var(--ease-standard), filter var(--dur-fast) var(--ease-standard);
+  cursor: pointer;
+}
+
+.matrix-cell:hover {
+  transform: scale(1.04);
+  filter: brightness(0.95);
+  z-index: 2;
+  position: relative;
+}
+
+/* View Transition Animation (220ms fadeUp) */
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -276,8 +237,36 @@ button:active {
   }
 }
 
-.fade-up,
-.animate-fadeUp,
-.animate-in {
-  animation: fadeUp var(--dur-slow) var(--ease-decel) both;
+.animate-view {
+  animation: fadeUp var(--dur-view) var(--ease-standard) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-view,
+  .saas-card,
+  .matrix-cell,
+  .data-bar-fill {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Print optimization for Executive Dashboard */
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  .print-full {
+    margin-left: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .saas-card,
+  .saas-card-static {
+    box-shadow: none !important;
+    border: 1px solid var(--border-strong);
+    break-inside: avoid;
+  }
 }

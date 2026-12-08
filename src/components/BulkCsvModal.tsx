@@ -1,40 +1,54 @@
 import React, { useState, useRef } from 'react';
-import { PriceDatabaseItem } from '../types';
-import { parsePriceDatabaseCsv, exportPriceDatabaseCsv } from '../utils/storage';
-import { X, Upload, Download, FileSpreadsheet, CheckCircle2, AlertCircle } from 'lucide-react';
+import { MaterialRateItem } from '../types';
+import { parseMaterialRatesCsv, exportMaterialRatesCsv } from '../utils/storage';
+import { X, Upload, Download, CheckCircle2, AlertCircle } from 'lucide-react';
 
 interface BulkCsvModalProps {
   isOpen: boolean;
   onClose: () => void;
-  items: PriceDatabaseItem[];
-  onImportItems: (newItems: PriceDatabaseItem[]) => void;
+  items: MaterialRateItem[];
+  currency: string;
+  onImportItems: (newItems: MaterialRateItem[]) => void;
 }
+
+const SAMPLE_CSV = `Item_Code,Category,Material_Name,Unit,Unit_Rate,Wastage_Percent,Supplier_Ref,Last_Updated,BOQ_Driver_Key
+MAT-001,Blasting,Emulsion Explosive (Bulk / Cartridge),kg,4.65,3.0,Orica / Dyno,2026-10-01,explosives
+MAT-002,Blasting,Electronic Delay Detonators,pcs,14.50,2.0,Orica i-kon,2026-10-01,detonators
+MAT-003,Drilling,Button Drill Bits (45mm Carbide),pcs,102.00,5.0,Sandvik GT45,2026-10-01,drill_bits
+MAT-004,Drilling,Drifter Drill Rods (R32 4.3m),pcs,355.00,5.0,Epiroc Secoroc,2026-10-01,drill_rods
+MAT-005,Support,Wet-Mix Fiber Shotcrete (C30/37),m³,184.00,5.0,Batch Plant Q4,2026-10-01,shotcrete
+MAT-006,Support,Grouted Rock Bolts (HRB500 Ø25mm),pcs,36.00,4.0,DSI Underground,2026-10-01,rock_bolts
+MAT-007,Support,Welded Wire Mesh (Ø8mm 150x150),m²,9.60,5.0,Steel Mill Direct,2026-10-01,wire_mesh
+MAT-008,Support,Steel Arch Ribs (S355 Lattice),ton,1640.00,4.0,Fabrication B,2026-10-01,steel_arches
+MAT-009,Concrete,Secondary Lining Concrete (C35/45),m³,148.00,4.0,Batch Plant Q4,2026-10-01,lining_concrete`;
 
 export const BulkCsvModal: React.FC<BulkCsvModalProps> = ({
   isOpen,
   onClose,
   items,
+  currency,
   onImportItems,
 }) => {
   const [csvText, setCsvText] = useState('');
-  const [parsedPreview, setParsedPreview] = useState<PriceDatabaseItem[] | null>(null);
+  const [parsedPreview, setParsedPreview] = useState<MaterialRateItem[] | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   if (!isOpen) return null;
 
-  const handleParseText = (text: string) => {
-    setErrorMsg(null);
+  const handleParse = (text: string) => {
     setCsvText(text);
+    setErrorMsg(null);
     if (!text.trim()) {
       setParsedPreview(null);
       return;
     }
     try {
-      const parsed = parsePriceDatabaseCsv(text);
+      const parsed = parseMaterialRatesCsv(text);
       setParsedPreview(parsed);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Failed to parse CSV text.');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Unable to parse CSV input.';
+      setErrorMsg(message);
       setParsedPreview(null);
     }
   };
@@ -42,68 +56,68 @@ export const BulkCsvModal: React.FC<BulkCsvModalProps> = ({
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
     const reader = new FileReader();
     reader.onload = (evt) => {
-      const content = evt.target?.result as string;
-      handleParseText(content);
+      handleParse((evt.target?.result as string) || '');
     };
     reader.readAsText(file);
+    e.target.value = '';
   };
 
-  const handleCommit = () => {
+  const handleApply = () => {
     if (parsedPreview && parsedPreview.length > 0) {
       onImportItems(parsedPreview);
+      setCsvText('');
+      setParsedPreview(null);
+      setErrorMsg(null);
       onClose();
     }
   };
 
-  const sampleCsv = `Material_ID,Category,Material_Name,Specification,Unit,Base_Unit_Rate,Waste_Allowance_Rate_Percent
-MAT-001,Explosives & Blasting,Bulk Emulsion Explosive,High VOD Matrix,kg,4.80,3.0
-MAT-002,Explosives & Blasting,Digital Electronic Detonators,Programmable Delay,pcs,16.50,2.0
-MAT-003,Drilling Consumables,R32 Premium Drill Rods,Tungsten Carbide 45mm,m,42.00,5.0
-MAT-004,Ground Support,Fiber-Reinforced Wet Shotcrete,C30/37 with Steel Fibers,m³,185.00,15.0
-MAT-005,Ground Support,Resin Rock Bolts,HRB500 Ø25mm L=3.0m,pcs,36.00,4.0
-MAT-006,Ground Support,Structural Steel Arch,Heavy I18 S355,ton,1680.00,5.0`;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#051C2C]/40 backdrop-blur-xs p-4 animate-fadeUp">
-      <div className="bg-white rounded-xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col border border-[#E8E8E6] overflow-hidden">
-        {/* Modal Header */}
-        <div className="p-4 px-6 border-b border-[#E8E8E6] flex items-center justify-between bg-[#FAFAFA]">
-          <div className="flex items-center space-x-2">
-            <FileSpreadsheet className="w-5 h-5 text-[#2251FF]" />
-            <h3 className="font-display font-semibold text-lg text-[#051C2C]">
-              Bulk CSV Price Database Importer
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bulk-csv-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--backdrop)] p-4 animate-view"
+    >
+      <div className="bg-[var(--surface)] rounded-[var(--radius-lg)] shadow-[var(--shadow-modal)] max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="px-6 py-4 border-b border-[var(--border)] flex items-center justify-between">
+          <div>
+            <h3 id="bulk-csv-title" className="section-title text-[20px] font-semibold text-[var(--brand)]">
+              Bulk CSV Import &amp; Export (Sheet 03 Material Rates)
             </h3>
+            <p className="text-xs text-[var(--muted)] mt-0.5">
+              Upload a CSV file or paste spreadsheet rows to replace Table A Material Rates.
+            </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer"
+            aria-label="Close CSV dialog"
+            className="p-1.5 rounded-md text-[var(--muted)] hover:text-[var(--brand)] hover:bg-[var(--brand-04)] cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-4 grow">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <p className="text-xs text-gray-600">
-              Upload a comma-separated <code className="font-mono text-[11px] bg-[#F5F5F2] px-1 py-0.5 rounded border border-[#E8E8E6]">.csv</code> file or paste spreadsheet text below.
-            </p>
-            <div className="flex items-center space-x-2 shrink-0">
+        <div className="p-6 overflow-y-auto space-y-4 flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs text-[var(--muted)]">
+              Columns: Item_Code, Category, Material_Name, Unit, Unit_Rate, Wastage_Percent, Supplier_Ref, Last_Updated, BOQ_Driver_Key
+            </span>
+            <div className="flex items-center gap-2 shrink-0">
               <button
-                onClick={() => exportPriceDatabaseCsv(items)}
-                className="h-7 px-2.5 rounded text-[11px] font-medium text-gray-700 bg-[#F5F5F2] hover:bg-[#E8E8E6] border border-[#E8E8E6] transition-colors flex items-center space-x-1 cursor-pointer"
+                onClick={() => exportMaterialRatesCsv(items)}
+                className="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--surface-subtle)] text-[var(--brand)] border border-[var(--border-strong)] hover:bg-[var(--brand-04)] inline-flex items-center gap-1.5 cursor-pointer"
               >
-                <Download className="w-3 h-3 text-[#2251FF]" />
+                <Download className="w-3.5 h-3.5 text-[var(--accent)]" />
                 <span>Export Current CSV</span>
               </button>
               <button
-                onClick={() => handleParseText(sampleCsv)}
-                className="h-7 px-2.5 rounded text-[11px] font-medium text-[#2251FF] bg-[#2251FF]/10 hover:bg-[#2251FF]/20 transition-colors flex items-center space-x-1 cursor-pointer"
+                onClick={() => handleParse(SAMPLE_CSV)}
+                className="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--accent-10)] text-[var(--accent)] hover:opacity-85 cursor-pointer"
               >
-                <span>Load Sample CSV</span>
+                Load Sample CSV
               </button>
             </div>
           </div>
@@ -118,28 +132,36 @@ MAT-006,Ground Support,Structural Steel Arch,Heavy I18 S355,ton,1680.00,5.0`;
 
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="border-2 border-dashed border-[#E8E8E6] hover:border-[#2251FF] bg-[#FAFAFA] rounded-xl p-4 text-center cursor-pointer transition-colors"
+            className="border border-dashed border-[var(--border-strong)] hover:border-[var(--accent)] bg-[var(--surface-subtle)] rounded-lg p-4 text-center cursor-pointer transition-colors"
           >
-            <Upload className="w-6 h-6 text-gray-400 mx-auto mb-1" />
-            <span className="text-xs font-semibold text-[#051C2C] block">Click to select a .csv file from your computer</span>
-            <span className="text-[11px] text-gray-400">or paste plain text in the box below</span>
+            <Upload className="w-5 h-5 text-[var(--muted)] mx-auto mb-1" />
+            <div className="text-xs font-semibold text-[var(--brand)]">
+              Select a .csv file from your computer
+            </div>
+            <div className="text-[11px] text-[var(--muted)] mt-0.5">
+              Or paste CSV text directly below
+            </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">
-              CSV Content Text Box
+            <label
+              htmlFor="bulk-csv-textarea"
+              className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--brand)] mb-1"
+            >
+              CSV Content
             </label>
             <textarea
+              id="bulk-csv-textarea"
               rows={5}
               value={csvText}
-              onChange={(e) => handleParseText(e.target.value)}
-              placeholder="Paste comma-separated spreadsheet data here..."
+              onChange={(e) => handleParse(e.target.value)}
+              placeholder="Paste comma-separated material rates here..."
               className="w-full editable-input font-mono text-xs p-3 leading-relaxed"
             />
           </div>
 
           {errorMsg && (
-            <div className="p-3 bg-red-50 text-[#D32F2F] rounded-lg text-xs flex items-center space-x-2 border border-red-200">
+            <div className="anomaly-block flex items-center gap-2 text-xs text-[var(--danger)]">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
@@ -147,31 +169,36 @@ MAT-006,Ground Support,Structural Steel Arch,Heavy I18 S355,ton,1680.00,5.0`;
 
           {parsedPreview && (
             <div className="space-y-2">
-              <div className="flex items-center space-x-1.5 text-xs text-emerald-600 font-semibold">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Successfully parsed {parsedPreview.length} material records:</span>
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--brand)]">
+                <CheckCircle2 className="w-4 h-4 text-[var(--ok)]" />
+                <span>Validated {parsedPreview.length} material rate records ready to apply:</span>
               </div>
-              <div className="max-h-40 overflow-y-auto border border-[#E8E8E6] rounded-lg">
+              <div className="max-h-44 overflow-y-auto border border-[var(--border)] rounded-lg">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-[#F5F5F2] border-b border-[#E8E8E6] sticky top-0">
+                  <thead>
                     <tr>
-                      <th className="py-2 px-3">ID</th>
-                      <th className="py-2 px-3">Category</th>
-                      <th className="py-2 px-3">Material Name</th>
-                      <th className="py-2 px-2 text-center">Unit</th>
-                      <th className="py-2 px-3 text-right">Base Rate</th>
-                      <th className="py-2 px-3 text-right">Waste</th>
+                      <th className="table-header-cell py-2 px-3">Code</th>
+                      <th className="table-header-cell py-2 px-3">Category</th>
+                      <th className="table-header-cell py-2 px-3">Material Name</th>
+                      <th className="table-header-cell py-2 px-2 text-center">Unit</th>
+                      <th className="table-header-cell py-2 px-3 text-right">Rate</th>
+                      <th className="table-header-cell py-2 px-3 text-right">Wastage</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
-                    {parsedPreview.map((item, idx) => (
-                      <tr key={idx} className="hover:bg-gray-50 font-mono text-[11px]">
-                        <td className="py-1.5 px-3 font-semibold">{item.id}</td>
-                        <td className="py-1.5 px-3 font-sans text-xs">{item.category}</td>
-                        <td className="py-1.5 px-3 font-sans text-xs font-medium">{item.name}</td>
-                        <td className="py-1.5 px-2 text-center">{item.unit}</td>
-                        <td className="py-1.5 px-3 text-right">${item.baseUnitRate.toFixed(2)}</td>
-                        <td className="py-1.5 px-3 text-right">{(item.wasteAllowanceRate * 100).toFixed(1)}%</td>
+                  <tbody className="divide-y divide-[var(--border)]">
+                    {parsedPreview.map((item) => (
+                      <tr key={item.itemCode}>
+                        <td className="py-1.5 px-3 font-mono font-semibold">{item.itemCode}</td>
+                        <td className="py-1.5 px-3 text-[var(--muted)]">{item.category}</td>
+                        <td className="py-1.5 px-3 font-medium">{item.materialName}</td>
+                        <td className="py-1.5 px-2 text-center font-mono">{item.unit}</td>
+                        <td className="py-1.5 px-3 text-right tabular-nums">
+                          {currency}
+                          {item.unitRate.toFixed(2)}
+                        </td>
+                        <td className="py-1.5 px-3 text-right tabular-nums">
+                          {(item.wastageRate * 100).toFixed(1)}%
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -181,25 +208,23 @@ MAT-006,Ground Support,Structural Steel Arch,Heavy I18 S355,ton,1680.00,5.0`;
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="p-4 px-6 border-t border-[#E8E8E6] bg-[#FAFAFA] flex items-center justify-between">
+        <div className="px-6 py-3.5 border-t border-[var(--border)] bg-[var(--surface-subtle)] flex items-center justify-end gap-2.5">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-xs font-medium text-gray-600 hover:bg-gray-200 transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-md text-xs font-medium text-[var(--brand)] hover:bg-[var(--brand-04)] cursor-pointer"
           >
             Cancel
           </button>
-
           <button
-            onClick={handleCommit}
+            onClick={handleApply}
             disabled={!parsedPreview || parsedPreview.length === 0}
-            className={`px-5 py-2 rounded-lg text-xs font-medium text-white transition-colors cursor-pointer shadow-xs ${
+            className={`px-4 py-2 rounded-md text-xs font-medium text-[var(--surface)] transition-opacity ${
               parsedPreview && parsedPreview.length > 0
-                ? 'bg-[#2251FF] hover:bg-[#2251FF]/90'
-                : 'bg-gray-300 cursor-not-allowed'
+                ? 'bg-[var(--accent)] hover:opacity-90 cursor-pointer'
+                : 'bg-[var(--muted)] opacity-50 cursor-not-allowed'
             }`}
           >
-            Apply & Replace Price Database
+            Replace Material Rates
           </button>
         </div>
       </div>

@@ -1,193 +1,227 @@
-import React from 'react';
-import { BOQItem, ProjectInputs } from '../types';
+import React, { useState } from 'react';
+import { ComputedBOQ, ComputedEngine, MaterialCategory } from '../types';
 import { formatCurrency, formatNumber } from '../utils/calculations';
 import { exportBOQCsv } from '../utils/storage';
-import { Download, Layers, ShieldCheck, Bomb, Wrench, Info, Printer } from 'lucide-react';
+import { Download } from 'lucide-react';
 
 interface MaterialBOQSheetProps {
-  boqItems: BOQItem[];
-  totalMaterialCost: number;
-  projectInputs: ProjectInputs;
+  boq: ComputedBOQ;
+  engine: ComputedEngine;
+  currency: string;
 }
 
+const CATEGORIES: ('All' | MaterialCategory)[] = [
+  'All',
+  'Blasting',
+  'Drilling',
+  'Support',
+  'Concrete',
+];
+
 export const MaterialBOQSheet: React.FC<MaterialBOQSheetProps> = ({
-  boqItems,
-  totalMaterialCost,
-  projectInputs: p,
+  boq,
+  engine,
+  currency,
 }) => {
-  // Group by category for quick high-level cost cards
-  const categoryTotals: Record<string, number> = {};
-  boqItems.forEach((item) => {
-    categoryTotals[item.category] = (categoryTotals[item.category] || 0) + item.totalCost;
+  const [selectedCat, setSelectedCat] = useState<'All' | MaterialCategory>('All');
+  const [search, setSearch] = useState('');
+
+  const filteredRows = boq.rows.filter((r) => {
+    const matchesCat = selectedCat === 'All' || r.category === selectedCat;
+    const q = search.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      r.itemCode.toLowerCase().includes(q) ||
+      r.description.toLowerCase().includes(q) ||
+      r.category.toLowerCase().includes(q);
+    return matchesCat && matchesSearch;
   });
 
-  const handlePrint = () => {
-    window.print();
-  };
+  const filteredTotal = filteredRows.reduce((sum, r) => sum + r.totalAmount, 0);
+  const filteredCostPerM = engine.totalLength > 0 ? filteredTotal / engine.totalLength : 0;
 
   return (
-    <div className="animate-fadeUp space-y-6">
-      {/* Section Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between pb-4 border-b border-[#E8E8E6] gap-4">
+    <div className="space-y-6 animate-view">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <div className="flex items-center space-x-2">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#2251FF] bg-[#2251FF]/10 px-2 py-0.5 rounded-sm">
-              Sheet 06
-            </span>
-            <h1 className="text-2xl font-display font-medium text-[#051C2C]">
-              Material Bill of Quantities (BOQ) & Procurement Plan
-            </h1>
-          </div>
-          <p className="text-xs text-[#888888] mt-1">
-            Synthesized Bill of Quantities with dynamic MAP / SWITCH engine linkage. Quantities link to physical calculations, prices link to price databases.
+          <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
+            Sheet 05 · Output Layer
+          </p>
+          <h1 className="page-title text-[28px] font-semibold text-[var(--brand)] leading-tight mt-0.5">
+            Automated Material Bill of Quantities (BOQ)
+          </h1>
+          <p className="text-[13px] text-[var(--muted)] mt-1">
+            Net takeoff quantities from Sheet 04 combined with Sheet 03 procurement wastage and unit rates.
           </p>
         </div>
 
-        {/* Total Cost Badge & Export */}
-        <div className="flex items-center space-x-3">
-          <div className="bg-white p-3 rounded-xl shadow-xs border border-[#E8E8E6] text-right">
-            <div className="text-[11px] uppercase tracking-wider text-[#888888] font-medium">Total Material Budget</div>
-            <div className="text-xl font-display font-bold text-[#2251FF]">
-              {formatCurrency(totalMaterialCost, p.currencyCode, 2)}
-            </div>
-          </div>
-
-          <button
-            onClick={() => exportBOQCsv(boqItems, p.currencyCode)}
-            className="h-10 px-3.5 rounded-xl text-xs font-medium text-white bg-[#051C2C] hover:bg-[#051C2C]/90 transition-colors flex items-center space-x-1.5 cursor-pointer shadow-xs"
-          >
-            <Download className="w-3.5 h-3.5 text-[#2251FF]" />
-            <span>Export BOQ</span>
-          </button>
-
-          <button
-            onClick={handlePrint}
-            className="h-10 px-3 rounded-xl text-xs font-medium text-gray-700 bg-white border border-[#E8E8E6] hover:bg-gray-50 transition-colors flex items-center space-x-1 cursor-pointer shadow-xs"
-            title="Print BOQ"
-          >
-            <Printer className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        <button
+          onClick={() => exportBOQCsv(boq.rows, currency)}
+          className="px-3.5 py-2 rounded-md text-xs font-medium bg-[var(--brand)] text-[var(--surface)] hover:opacity-90 transition-opacity inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>Export BOQ CSV</span>
+        </button>
       </div>
 
-      {/* Category Cost Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {Object.entries(categoryTotals).map(([cat, cost]) => {
-          const share = totalMaterialCost > 0 ? (cost / totalMaterialCost) * 100 : 0;
-          let Icon = Layers;
-          if (cat.toLowerCase().includes('explosive')) Icon = Bomb;
-          else if (cat.toLowerCase().includes('support')) Icon = ShieldCheck;
-          else if (cat.toLowerCase().includes('drill')) Icon = Wrench;
-
+      {/* Category Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {(['Blasting', 'Drilling', 'Support', 'Concrete'] as MaterialCategory[]).map((cat) => {
+          const val = boq.categoryTotals[cat] || 0;
+          const pct = boq.totalMaterialCost > 0 ? (val / boq.totalMaterialCost) * 100 : 0;
           return (
-            <div key={cat} className="card p-4 space-y-2 bg-white border border-[#E8E8E6]">
-              <div className="flex items-center justify-between text-gray-500">
-                <span className="text-xs font-semibold text-gray-700 truncate">{cat}</span>
-                <Icon className="w-4 h-4 text-[#2251FF]" />
+            <div key={cat} className="saas-card p-5">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--muted)]">
+                {cat} Materials
               </div>
-              <div className="text-lg font-display font-bold text-[#051C2C]">
-                {formatCurrency(cost, p.currencyCode, 2)}
+              <div className="kpi-value text-[28px] font-semibold text-[var(--brand)] mt-1 leading-none">
+                {formatCurrency(val, currency, 0)}
               </div>
-              <div className="space-y-1">
-                <div className="flex justify-between text-[11px] text-[#888888] font-mono">
-                  <span>Share of Material Budget</span>
-                  <span>{share.toFixed(1)}%</span>
+              <div className="mt-3 flex items-center gap-2">
+                <div className="data-bar-track flex-1">
+                  <div className="data-bar-fill" style={{ width: `${Math.min(100, pct)}%` }} />
                 </div>
-                <div className="data-bar-track">
-                  <div className="data-bar-fill" style={{ width: `${Math.min(100, Math.max(0, share))}%` }} />
-                </div>
+                <span className="text-[11px] tabular-nums text-[var(--muted)] font-medium">
+                  {formatNumber(pct, 1)}%
+                </span>
               </div>
             </div>
           );
         })}
       </div>
 
+      {/* Filter & Search Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[var(--brand-04)]">
+          {CATEGORIES.map((cat) => {
+            const active = selectedCat === cat;
+            return (
+              <button
+                key={cat}
+                onClick={() => setSelectedCat(cat)}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  active
+                    ? 'bg-[var(--surface)] text-[var(--accent)] shadow-xs font-semibold'
+                    : 'text-[var(--muted)] hover:text-[var(--brand)]'
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        <input
+          type="search"
+          aria-label="Filter BOQ items"
+          placeholder="Search BOQ item or code..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="px-3 py-1.5 text-xs rounded-md bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--brand)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)] w-56"
+        />
+      </div>
+
       {/* Main BOQ Table */}
-      <div className="card overflow-hidden bg-white border border-[#E8E8E6]">
+      <div className="saas-card-static overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#E8E8E6]">
-                <th className="table-header-cell py-3 px-4 w-28">Item ID (A)</th>
-                <th className="table-header-cell py-3 px-4 w-40">Category (B)</th>
-                <th className="table-header-cell py-3 px-4">Material Name & Specification (C/D)</th>
-                <th className="table-header-cell py-3 px-3 w-16 text-center">Unit (E)</th>
-                <th className="table-header-cell py-3 px-4 w-32 text-right">BOQ Qty (F)</th>
-                <th className="table-header-cell py-3 px-4 w-32 text-right">Eff. Rate (G)</th>
-                <th className="table-header-cell py-3 px-4 w-40 text-right bg-[#2251FF]/5 text-[#2251FF]">
-                  Total Cost (H)
-                </th>
-                <th className="table-header-cell py-3 px-4 w-36 text-right">Cost Share</th>
+              <tr>
+                <th className="table-header-cell py-3 px-4">Item Code</th>
+                <th className="table-header-cell py-3 px-3">Category</th>
+                <th className="table-header-cell py-3 px-3 min-w-[220px]">BOQ Item Description</th>
+                <th className="table-header-cell py-3 px-3 text-center">Unit</th>
+                <th className="table-header-cell py-3 px-3 text-right">Net Qty</th>
+                <th className="table-header-cell py-3 px-3 text-right">Wastage</th>
+                <th className="table-header-cell py-3 px-3 text-right">Procurement Qty</th>
+                <th className="table-header-cell py-3 px-3 text-right">Unit Rate</th>
+                <th className="table-header-cell py-3 px-3 text-right">Total Amount</th>
+                <th className="table-header-cell py-3 px-3 text-right">Cost / m</th>
+                <th className="table-header-cell py-3 px-4 w-36">Share %</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E8E8E6] text-xs">
-              {boqItems.map((item) => {
-                return (
-                  <tr key={item.id} className="hover:bg-[#F5F5F2] transition-colors">
-                    <td className="py-3 px-4 font-mono font-semibold text-[#051C2C]">
-                      {item.id}
+            <tbody className="divide-y divide-[var(--border)]">
+              {filteredRows.length === 0 ? (
+                <tr>
+                  <td colSpan={11} className="py-10 text-center text-xs text-[var(--muted)]">
+                    No material items match your current filter.
+                  </td>
+                </tr>
+              ) : (
+                filteredRows.map((row) => (
+                  <tr key={row.itemCode} className="hover:bg-[var(--brand-04)] transition-colors">
+                    <td className="py-2.5 px-4 font-mono text-xs font-semibold text-[var(--brand)] whitespace-nowrap">
+                      {row.itemCode}
                     </td>
-                    <td className="py-3 px-4">
-                      <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F5F5F2] text-[#051C2C] border border-[#E8E8E6]">
-                        {item.category}
-                      </span>
+                    <td className="py-2.5 px-3 text-xs text-[var(--muted)]">{row.category}</td>
+                    <td className="py-2.5 px-3 font-medium text-[var(--brand)]">
+                      {row.description}
+                      {row.missingRate && (
+                        <span className="status-pill status-pill-danger ml-2">Missing Rate</span>
+                      )}
                     </td>
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-gray-800">{item.name}</div>
-                      <div className="text-[11px] text-[#888888]">{item.specification}</div>
+                    <td className="py-2.5 px-3 text-center font-mono text-xs text-[var(--muted)]">
+                      {row.unit}
                     </td>
-                    <td className="py-3 px-3 text-center font-mono font-medium text-gray-600">
-                      {item.unit}
+                    <td className="py-2.5 px-3 text-right tabular-nums text-[var(--brand-75)]">
+                      {formatNumber(row.netQuantity, row.unit === 'ton' || row.unit === 'm³' ? 1 : 0)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold text-gray-800">
-                      {formatNumber(item.quantity, item.unit === 'pcs' || item.unit === 'set' ? 0 : 2)}
+                    <td className="py-2.5 px-3 text-right tabular-nums text-[var(--muted)]">
+                      {formatNumber(row.wastageRate * 100, 1)}%
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-gray-600">
-                      {formatCurrency(item.effectiveUnitRate, p.currencyCode, 2)}
+                    <td className="py-2.5 px-3 text-right tabular-nums font-semibold text-[var(--brand)]">
+                      {formatNumber(row.procurementQty, 0)}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold text-[#2251FF] bg-[#2251FF]/5">
-                      {formatCurrency(item.totalCost, p.currencyCode, 2)}
+                    <td className="py-2.5 px-3 text-right tabular-nums text-[var(--brand-75)]">
+                      {formatCurrency(row.unitRate, currency, 2)}
                     </td>
-                    <td className="py-3 px-4 text-right">
-                      <div className="space-y-1 w-28 ml-auto">
-                        <span className="text-[11px] font-mono text-[#051C2C] block">
-                          {item.costSharePercent.toFixed(1)}%
-                        </span>
-                        <div className="data-bar-track">
+                    <td className="py-2.5 px-3 text-right tabular-nums font-semibold text-[var(--brand)]">
+                      {formatCurrency(row.totalAmount, currency, 0)}
+                    </td>
+                    <td className="py-2.5 px-3 text-right tabular-nums text-[var(--brand-75)]">
+                      {formatCurrency(row.costPerMeter, currency, 1)}
+                    </td>
+                    <td className="py-2.5 px-4">
+                      <div className="flex items-center gap-2">
+                        <div className="data-bar-track flex-1">
                           <div
                             className="data-bar-fill"
-                            style={{ width: `${Math.min(100, Math.max(0, item.costSharePercent))}%` }}
+                            style={{ width: `${Math.min(100, row.sharePercent)}%` }}
                           />
                         </div>
+                        <span className="text-xs tabular-nums text-[var(--brand)] w-10 text-right">
+                          {formatNumber(row.sharePercent, 1)}%
+                        </span>
                       </div>
                     </td>
                   </tr>
-                );
-              })}
+                ))
+              )}
             </tbody>
             <tfoot>
-              <tr className="bg-[#F5F5F2] border-t-2 border-[#051C2C] font-semibold text-xs text-[#051C2C]">
-                <td colSpan={6} className="py-3.5 px-4 text-right uppercase tracking-wider font-display text-sm">
-                  Total Material Procurement Expenditure (Subtotal)
+              <tr className="bg-[var(--brand-04)] font-semibold border-t border-[var(--border-strong)]">
+                <td colSpan={8} className="py-3.5 px-4 text-[var(--brand)]">
+                  {selectedCat === 'All'
+                    ? 'Total Material BOQ Procurement Value'
+                    : `Subtotal — ${selectedCat} Materials`}
                 </td>
-                <td className="py-3.5 px-4 text-right font-mono text-sm font-bold text-[#2251FF]">
-                  {formatCurrency(totalMaterialCost, p.currencyCode, 2)}
+                <td className="py-3.5 px-3 text-right tabular-nums text-[var(--accent)]">
+                  {formatCurrency(filteredTotal, currency, 0)}
                 </td>
-                <td className="py-3.5 px-4 text-right font-mono text-xs">100.0%</td>
+                <td className="py-3.5 px-3 text-right tabular-nums text-[var(--brand)]">
+                  {formatCurrency(filteredCostPerM, currency, 1)}/m
+                </td>
+                <td className="py-3.5 px-4 text-right tabular-nums text-[var(--brand)]">
+                  {formatNumber(
+                    boq.totalMaterialCost > 0 ? (filteredTotal / boq.totalMaterialCost) * 100 : 0,
+                    1
+                  )}
+                  %
+                </td>
               </tr>
             </tfoot>
           </table>
-        </div>
-      </div>
-
-      {/* Engineering Insights */}
-      <div className="insight-block flex items-start space-x-3">
-        <Info className="w-5 h-5 text-[#2251FF] shrink-0 mt-0.5" />
-        <div className="space-y-1 text-xs text-[#051C2C]">
-          <p className="font-semibold">Automated Procurement Synchronization</p>
-          <p className="text-gray-600 leading-relaxed">
-            The BOQ table separates physical engineering demand (Quantity) from commercial unit rates (Cost). Any adjustment in advance rate, rock bolt grid spacing, or explosive charge density updates these lines synchronously, providing procurement managers with exact bill quantities for contractor tenders and supplier purchase orders.
-          </p>
         </div>
       </div>
     </div>
